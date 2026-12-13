@@ -55,7 +55,7 @@ I picked Java and XML views over Kotlin and Compose on purpose. It's the stack I
 
 ### 🔐 Auth & Demo mode
 - 🔑 Email/password sign-in; only the two allow-listed accounts unlock the real content
-- 👑 **Admin** (me): add, edit, delete, reorder, upload, and back up
+- 👑 **Admin** (me): add, edit, delete, reorder, and upload
 - 🩷 **Reader** (her): sees everything for real, read-only except for recording her own voice messages
 - 👀 **Guest** (everyone else): placeholder chapters, sample letters, and stock cat photos, so visitors can see the layout without seeing anything personal. It never touches Firebase
 
