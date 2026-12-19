@@ -10,12 +10,14 @@
 
 The website I built for her needed a way to add new letters and photos from anywhere, so I made this small Android app. It shares the same data, so what I write here shows up there.
 
+That chapter has ended. The app stays as it was, a thank-you for the time we shared.
+
 | ![Home](metadata/en-US/images/screenshots/home.jpg) | ![Letters](metadata/en-US/images/screenshots/letters.jpg) | ![Reader](metadata/en-US/images/screenshots/reader.jpg) | ![Voice](metadata/en-US/images/screenshots/voice.jpg) |
 |:---:|:---:|:---:|:---:|
 
 ## What's inside
 
-- **Home:** the days since we began and a countdown
+- **Home:** a day counter, and a countdown that hides once the counter ends
 - **Letters:** chapters to write, reorder and read
 - **Gallery:** cat photos, uploaded from the phone
 - **Voice:** short messages we leave each other
@@ -52,7 +54,7 @@ The certificate should be `CN=Mowtiie` with this SHA-256 fingerprint:
 
 <div align="center">
 
-Made with 🌻 for someone who already knows it's hers.<br>
-**Her Mowtiie.**
+Made with 🌻 for someone who made those days brighter.<br>
+**Mowtiie.**
 
 </div>
