@@ -34,6 +34,7 @@ import com.mowtiie.faithfully.helper.MockDataLoader;
 import com.mowtiie.faithfully.helper.NetworkHelper;
 import com.mowtiie.faithfully.ui.activities.AddChapterActivity;
 import com.mowtiie.faithfully.ui.adapters.ChapterAdapter;
+import com.mowtiie.faithfully.ui.adapters.LettersBannerAdapter;
 import com.mowtiie.faithfully.ui.adapters.NoticeAdapter;
 
 import java.util.ArrayList;
@@ -41,13 +42,18 @@ import java.util.List;
 
 public class ChaptersFragment extends Fragment implements ChapterAdapter.OnChapterActionListener {
 
+    private static final String PREFS = "letters_prefs";
+    private static final String KEY_BANNER_CLOSED = "banner_closed_text";
+
     private FragmentChaptersBinding binding;
 
     private FirebaseFirestore db;
     private ChapterDbHelper dbHelper;
     private ListenerRegistration registration;
+    private ListenerRegistration bannerRegistration;
 
     private ChapterAdapter adapter;
+    private LettersBannerAdapter bannerAdapter;
     private List<Chapter> chapterList;
 
     private boolean isDragging = false;
@@ -79,14 +85,17 @@ public class ChaptersFragment extends Fragment implements ChapterAdapter.OnChapt
 
         chapterList = new ArrayList<>();
         adapter = new ChapterAdapter(chapterList, this, isAdmin);
+        bannerAdapter = new LettersBannerAdapter(closed ->
+                ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+                        .putString(KEY_BANNER_CLOSED, closed).apply());
         binding.recyclerView.setLayoutManager(new LinearLayoutManager(ctx));
 
         if (isAdmin) {
-            binding.recyclerView.setAdapter(adapter);
+            binding.recyclerView.setAdapter(new ConcatAdapter(bannerAdapter, adapter));
             setupDragAndDrop();
         } else {
             NoticeAdapter noticeAdapter = NoticeAdapter.forRole(ctx, role);
-            binding.recyclerView.setAdapter(new ConcatAdapter(noticeAdapter, adapter));
+            binding.recyclerView.setAdapter(new ConcatAdapter(noticeAdapter, bannerAdapter, adapter));
         }
 
         if (role == AuthHelper.Role.GUEST) {
@@ -96,6 +105,7 @@ public class ChaptersFragment extends Fragment implements ChapterAdapter.OnChapt
 
         showCached();
         listenFirestore();
+        listenBanner();
     }
 
     @Override
@@ -105,7 +115,24 @@ public class ChaptersFragment extends Fragment implements ChapterAdapter.OnChapt
             registration.remove();
             registration = null;
         }
+        if (bannerRegistration != null) {
+            bannerRegistration.remove();
+            bannerRegistration = null;
+        }
         binding = null;
+    }
+
+    private void listenBanner() {
+        bannerRegistration = db.collection("settings").document("home")
+                .addSnapshotListener((snap, error) -> {
+                    if (binding == null) return;
+                    String text = error == null && snap != null && snap.exists() ? snap.getString("lettersBanner") : null;
+                    text = text == null ? "" : text.trim();
+                    // Closing remembers the exact text, so a new message shows again, as on the website.
+                    String closed = requireContext().getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+                            .getString(KEY_BANNER_CLOSED, null);
+                    bannerAdapter.setMessage(text.isEmpty() || text.equals(closed) ? null : text);
+                });
     }
 
     // Guests see the sample chapters and never touch Firestore or the chapter cache.
@@ -172,14 +199,23 @@ public class ChaptersFragment extends Fragment implements ChapterAdapter.OnChapt
             @Override
             public int getMovementFlags(@NonNull RecyclerView rv,
                                         @NonNull RecyclerView.ViewHolder vh) {
+                if (vh.getBindingAdapter() != adapter) return 0;
                 return makeMovementFlags(ItemTouchHelper.UP | ItemTouchHelper.DOWN, 0);
             }
 
             @Override
+            public boolean canDropOver(@NonNull RecyclerView rv,
+                                       @NonNull RecyclerView.ViewHolder current,
+                                       @NonNull RecyclerView.ViewHolder target) {
+                return target.getBindingAdapter() == adapter;
+            }
+
+            // Binding positions, because the banner can sit above the chapters and shift absolute ones.
+            @Override
             public boolean onMove(@NonNull RecyclerView rv,
                                   @NonNull RecyclerView.ViewHolder src,
                                   @NonNull RecyclerView.ViewHolder tgt) {
-                adapter.moveItem(src.getAbsoluteAdapterPosition(), tgt.getAbsoluteAdapterPosition());
+                adapter.moveItem(src.getBindingAdapterPosition(), tgt.getBindingAdapterPosition());
                 return true;
             }
 

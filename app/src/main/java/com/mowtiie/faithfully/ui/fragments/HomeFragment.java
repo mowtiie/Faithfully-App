@@ -156,6 +156,7 @@ public class HomeFragment extends Fragment {
         s.anniversaryUnit  = doc.getString("anniversaryUnit");
         s.countdownTarget  = toDate(doc.getTimestamp("countdownTarget"));
         s.anniversaryStart = toDate(doc.getTimestamp("anniversaryStart"));
+        s.anniversaryEnd   = toDate(doc.getTimestamp("anniversaryEnd"));
         return s;
     }
 
@@ -203,6 +204,17 @@ public class HomeFragment extends Fragment {
     private void tick() {
         if (binding == null || content == null) return;
         Date now = new Date();
+        boolean ended = content.anniversaryEnd != null;
+
+        long days = HomeContentResolver.daysSince(content.anniversaryStart, ended ? content.anniversaryEnd : now);
+        binding.tvAnniversaryDays.setText(days < 0 ? "--" : String.valueOf(days));
+
+        binding.countdownCard.setVisibility(ended ? View.GONE : View.VISIBLE);
+        if (ended) {
+            stopAnimator(finishPulse);
+            finishPulse = null;
+            return;
+        }
 
         HomeContentResolver.CountdownParts parts = HomeContentResolver.countdownParts(content.countdownTarget, now);
         if (parts == null) {
@@ -221,9 +233,6 @@ public class HomeFragment extends Fragment {
             binding.countdownBlocks.setContentDescription(getString(R.string.home_countdown_desc,
                     parts.days, parts.hours, parts.minutes, parts.seconds));
         }
-
-        long days = HomeContentResolver.daysSince(content.anniversaryStart, now);
-        binding.tvAnniversaryDays.setText(days < 0 ? "--" : String.valueOf(days));
     }
 
     private String bannerKey() {

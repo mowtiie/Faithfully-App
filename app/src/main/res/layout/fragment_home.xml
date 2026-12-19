@@ -205,6 +205,7 @@
 
             <!-- Countdown -->
             <com.google.android.material.card.MaterialCardView
+                android:id="@+id/countdown_card"
                 style="@style/Widget.Material3.CardView.Filled"
                 app:cardElevation="0dp"
                 app:cardBackgroundColor="?attr/colorSurfaceContainer"

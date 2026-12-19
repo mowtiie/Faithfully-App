@@ -86,6 +86,18 @@ public class HomeContentResolverTest {
     }
 
     @Test
+    public void endDateReachesSignedInOnly() {
+        Settings s = settings();
+        s.anniversaryEnd = new Date(NOW.getTime() - 2 * HomeContentResolver.DAY_MS);
+
+        Content signedIn = HomeContentResolver.resolve(DEFAULTS, true, s, null, NOW);
+        assertEquals(s.anniversaryEnd, signedIn.anniversaryEnd);
+        assertEquals(8, HomeContentResolver.daysSince(signedIn.anniversaryStart, signedIn.anniversaryEnd));
+
+        assertNull(HomeContentResolver.resolve(DEFAULTS, false, s, NOW, NOW).anniversaryEnd);
+    }
+
+    @Test
     public void daysSinceFloorsAndNeverGoesNegative() {
         Date tenDaysAgo = new Date(NOW.getTime() - 10 * HomeContentResolver.DAY_MS - 5000);
         assertEquals(10, HomeContentResolver.daysSince(tenDaysAgo, NOW));

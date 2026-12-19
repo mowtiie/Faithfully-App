@@ -42,7 +42,7 @@ public final class HomeContentResolver {
     /** Raw settings/home values; any field may be null. */
     public static final class Settings {
         public String title, subtitle, countdownLabel, countdownFinish, anniversaryLabel, anniversaryUnit;
-        public Date countdownTarget, anniversaryStart;
+        public Date countdownTarget, anniversaryStart, anniversaryEnd;
     }
 
     public static final class Content {
@@ -50,11 +50,14 @@ public final class HomeContentResolver {
         public final Date countdownTarget;
         /** Null when there is nothing usable to count from (shown as "--"). */
         public final Date anniversaryStart;
+        /** When set, the counter freezes at this date and the countdown is hidden. */
+        public final Date anniversaryEnd;
 
-        Content(Text text, Date countdownTarget, Date anniversaryStart) {
+        Content(Text text, Date countdownTarget, Date anniversaryStart, Date anniversaryEnd) {
             this.text = text;
             this.countdownTarget = countdownTarget;
             this.anniversaryStart = anniversaryStart;
+            this.anniversaryEnd = anniversaryEnd;
         }
     }
 
@@ -87,8 +90,9 @@ public final class HomeContentResolver {
 
         Date target = s != null && s.countdownTarget != null ? s.countdownTarget : defaultCountdownTarget(now);
         Date start = signedIn ? (s == null ? null : s.anniversaryStart) : guestStart;
+        Date end = s == null ? null : s.anniversaryEnd;
 
-        return new Content(text, target, start);
+        return new Content(text, target, start, end);
     }
 
     private static String pick(String value, String fallback) {
